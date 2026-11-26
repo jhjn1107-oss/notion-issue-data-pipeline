@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+*.tar
+*.log
+*.bak
+*.bak2
+backup/
+.kube/
+.ssh/
+*.pem
+*.key
+*secret*.yaml
+verify_result.json

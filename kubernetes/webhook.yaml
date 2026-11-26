@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "12"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"notion-webhook","namespace":"default"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"notion-webhook"}},"template":{"metadata":{"labels":{"app":"notion-webhook"}},"spec":{"containers":[{"args":["pip install --no-cache-dir fastapi uvicorn \u0026\u0026 exec uvicorn webhook:app --host 0.0.0.0 --port 8000"],"command":["/bin/sh","-c"],"image":"python:3.12-slim","name":"webhook","ports":[{"containerPort":8000}],"readinessProbe":{"httpGet":{"path":"/health","port":8000},"initialDelaySeconds":10,"periodSeconds":5},"volumeMounts":[{"mountPath":"/app","name":"code"}],"workingDir":"/app"}],"volumes":[{"configMap":{"name":"webhook-code"},"name":"code"}]}}}}
+  creationTimestamp: "2026-11-02T07:44:02Z"
+  generation: 12
+  name: notion-webhook
+  namespace: default
+  resourceVersion: "108316"
+  uid: 002e8fb0-0a9d-4ba8-bd42-d7e35c47d7b2
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: notion-webhook
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-11-03T13:20:34+09:00"
+      labels:
+        app: notion-webhook
+    spec:
+      containers:
+      - args:
+        - pip install --no-cache-dir fastapi uvicorn requests kafka-python && exec
+          uvicorn notion_producer:app --host 0.0.0.0 --port 8000
+        command:
+        - /bin/sh
+        - -c
+        env:
+        - name: NOTION_API_VERSION
+          value: "2025-09-03"
+        - name: NOTION_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: NOTION_TOKEN
+              name: notion-api-secret
+        image: python:3.12-slim
+        imagePullPolicy: IfNotPresent
+        name: webhook
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8000
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /app
+          name: code
+        workingDir: /app
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: webhook-code
+        name: code
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2026-11-02T07:44:41Z"
+    lastUpdateTime: "2026-11-02T07:44:41Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2026-11-02T07:44:02Z"
+    lastUpdateTime: "2026-11-03T05:06:27Z"
+    message: ReplicaSet "notion-webhook-76684946b" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 12
+  readyReplicas: 1
+  replicas: 1
+  updatedReplicas: 1
