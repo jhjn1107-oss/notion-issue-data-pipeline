@@ -61,16 +61,4 @@ flowchart LR
 | Consumer | None | - | - |
 | PostgreSQL | NodePort | 5432 | 31107 |
 
-## Security
-
-API Token 및 데이터베이스 비밀번호는
-환경변수와 Kubernetes Secret을 통해 관리합니다.
-
-실제 인증 정보 및 운영 환경의 식별 정보는
-저장소에 포함하지 않는 것을 원칙으로 합니다.
-
-## Deployment
-
-배포 전 Kubernetes Secret, 환경변수, 이미지 및
-스토리지 설정을 사용자 환경에 맞게 구성해야 합니다.
 
